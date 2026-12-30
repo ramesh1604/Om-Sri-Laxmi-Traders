@@ -1037,3 +1037,8 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 .bill-form>.payment-now-check{margin:14px 0 10px}
 .early-payment-dialog select{height:44px;padding:9px 12px;border:1px solid var(--theme-line,var(--line));border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}
 @media(max-width:700px){.billing-customer-layout{grid-template-columns:minmax(0,1fr);gap:12px}.customer-picker-standalone{padding:0}.billing-customer-panel{margin:0}.bill-bottom{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the two billing options compact and aligned on the same left edge. */
+.billing-customer-panel .check-label{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;margin:0;color:var(--ink);font-size:12px;font-weight:700;text-align:left}
+.billing-customer-panel .check-label input{display:block;width:16px;height:16px;min-width:16px;min-height:16px;margin:0;flex:0 0 16px;accent-color:var(--accent)}
+.billing-customer-panel .early-payment-option{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;padding:0}
