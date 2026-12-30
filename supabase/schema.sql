@@ -384,7 +384,8 @@ begin
   if p_discount_rate is null or p_discount_rate<0 or p_discount_rate>=100 then raise exception 'Customer discount must be from 0%% to less than 100%%'; end if;
   if p_extra_discount_rate is null or p_extra_discount_rate<0 or p_extra_discount_rate>=100 then raise exception 'Plus discount must be from 0%% to less than 100%%'; end if;
   if p_payment_days<0 or (p_extra_discount_rate>0 and p_payment_days<=0) then raise exception 'Enter the number of days allowed for the plus discount'; end if;
-  if p_payment_method is null or p_payment_method not in ('cash','online') then raise exception 'Choose cash or online payment'; end if;
+  if p_amount_paid>0 and (p_payment_method is null or p_payment_method not in ('cash','online')) then raise exception 'Choose cash or online payment'; end if;
+  if p_amount_paid=0 then p_payment_method:=null; end if;
   if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Add at least one item'; end if;
   select * into v_customer from public.customers where id=p_customer_id and owner_id=v_owner for update;
   if not found then raise exception 'Registered customer not found'; end if;
@@ -404,7 +405,7 @@ begin
     v_total:=v_total+round(v_inclusive*v_qty,2);
     v_discount:=v_discount+round((v_product.mrp-v_inclusive)*v_qty,2);
   end loop;
-  if p_amount_paid is null or p_amount_paid<=0 or p_amount_paid>v_total then raise exception 'Enter payment received now, greater than zero and no more than the bill total'; end if;
+  if p_amount_paid is null or p_amount_paid<0 or p_amount_paid>v_total then raise exception 'Payment received must be zero or up to the bill total'; end if;
   v_fy_start:=make_date(extract(year from v_business_date)::integer - case when extract(month from v_business_date)::integer<4 then 1 else 0 end,4,1);
   perform pg_advisory_xact_lock(hashtext(v_owner::text),extract(year from v_fy_start)::integer);
   select count(*)+1 into v_seq from public.transactions where owner_id=v_owner and type='sale' and (created_at at time zone 'Asia/Kolkata')>=v_fy_start and (created_at at time zone 'Asia/Kolkata')<v_fy_start+interval '1 year';
@@ -414,8 +415,10 @@ begin
   insert into public.transactions(owner_id,reference,type,sale_type,customer_id,customer_name,subtotal,tax,total,amount_paid,discount_rate,discount_amount,net_value,gst_label,gst_rate,round_off,extra_discount_rate,payment_days,discount_due_date,early_payment_discount,print_discount_rate,payment_method)
   values(v_owner,v_invoice_reference,'sale','wholesale',v_customer.id,v_customer.name,v_subtotal,v_tax,v_total,p_amount_paid,p_discount_rate,v_discount,v_subtotal,'GST included',5,0,p_extra_discount_rate,p_payment_days,case when p_payment_days>0 then v_business_date+p_payment_days else null end,round(v_total*p_extra_discount_rate/100,2),coalesce(p_print_discount_rate,true),p_payment_method)
   returning * into v_tx;
-  insert into public.transactions(owner_id,reference,type,customer_id,customer_name,total,amount_paid,notes,payment_method,related_transaction_id)
-  values(v_owner,v_payment_reference,'payment',v_customer.id,v_customer.name,p_amount_paid,p_amount_paid,'Received against invoice '||v_invoice_reference,p_payment_method,v_tx.id);
+  if p_amount_paid>0 then
+    insert into public.transactions(owner_id,reference,type,customer_id,customer_name,total,amount_paid,notes,payment_method,related_transaction_id)
+    values(v_owner,v_payment_reference,'payment',v_customer.id,v_customer.name,p_amount_paid,p_amount_paid,'Received against invoice '||v_invoice_reference,p_payment_method,v_tx.id);
+  end if;
   for v_item in select value from jsonb_array_elements(p_items) loop
     v_qty:=(v_item->>'quantity')::numeric;
     select * into v_product from public.products where id=(v_item->>'product_id')::uuid and owner_id=v_owner for update;

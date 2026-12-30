@@ -20,7 +20,7 @@ This app is a static Vite site and can be published on Vercel, Netlify, or anoth
 
 - Add products with their opening stock and both prices.
 - Add customers.
-- Use **New bill** to create retail or wholesale bills, enter the amount received, and leave any unpaid remainder on the customer's account.
+- Use **New bill** to create retail or wholesale bills. In wholesale billing, payment received now is optional; unpaid amounts remain on the customer account.
 - Record later customer payments from the Customers page.
 - Use **Purchase bills** to upload a vendor PDF, review the extracted details, then receive stock. Use the invoice edit/delete actions in purchase history to keep saved bills and inventory in sync.
 - Use **Adjust stock** to record a restock or correction.
@@ -33,3 +33,9 @@ Tax is configurable and starts at zero. Confirm the correct treatment for the st
 The **House Construction** workspace accepts selectable-text expenditure report PDFs. It groups dated Material and Service rows under the report's construction categories, then shows a review summary before importing. Confirm the extracted rows and project budget before saving. Scanned image-only PDFs need OCR and cannot be imported by this reader. Apply [`supabase/migrations/20261106_house_construction.sql`](supabase/migrations/20261106_house_construction.sql) in the Supabase SQL Editor before using database-backed construction records (or rerun the full `supabase/schema.sql`).
 
 Customer data can be permanently removed from **Settings → Delete customer data**. The operation requires typing `Delete`, removes the customer's ledger transactions, and returns quantities from customer-linked sales to inventory. Apply [`supabase/migrations/20261106_customer_account_deletion.sql`](supabase/migrations/20261106_customer_account_deletion.sql) to an existing database before using this action (or rerun the full schema).
+
+## Optional wholesale payment and WhatsApp invoice delivery
+
+For an existing Supabase database, apply [`supabase/migrations/20261230_wholesale_optional_payment.sql`](supabase/migrations/20261230_wholesale_optional_payment.sql) so wholesale invoices can be saved with no payment collected.
+
+The **Send PDF via WhatsApp** completion action creates an A4 invoice PDF and sends it through Meta WhatsApp Business Cloud API. Configure these server-side environment variables in Vercel before using the action: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`. For sending outside an open WhatsApp customer service conversation, configure an approved utility template with a document header and one body parameter for the invoice number, then set `WHATSAPP_DOCUMENT_TEMPLATE_NAME` and (if needed) `WHATSAPP_TEMPLATE_LANGUAGE`. Never put the WhatsApp access token in a `VITE_` client variable. The customer needs a valid WhatsApp number (10-digit Indian numbers are prefixed with `+91`). Meta business messaging permissions and any required customer-service window or approved message template must also be configured in the WhatsApp Business account.
