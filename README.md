@@ -26,7 +26,7 @@ This app is a static Vite site and can be published on Vercel, Netlify, or anoth
 - Use **Adjust stock** to record a restock or correction.
 - Set the display currency and tax rate in Store settings.
 
-Tax is configurable and starts at zero. Confirm the correct treatment for the store's jurisdiction before using this for official tax invoices. Receipt printing, barcode scanning, OCR for scanned invoices, bulk import, and staff accounts are not included in this first version.
+Tax is configurable and starts at zero. Confirm the correct treatment for the store's jurisdiction before using this for official tax invoices. Receipt printing, OCR for scanned invoices, bulk import, and staff accounts are not included in this first version.
 
 ## House construction records
 
@@ -40,6 +40,6 @@ For an existing Supabase database, apply [`supabase/migrations/20261230_wholesal
 
 The **Send PDF via WhatsApp** completion action creates an A4 invoice PDF and sends it through Meta WhatsApp Business Cloud API. Configure these server-side environment variables in Vercel before using the action: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`. For sending outside an open WhatsApp customer service conversation, configure an approved utility template with a document header and one body parameter for the invoice number, then set `WHATSAPP_DOCUMENT_TEMPLATE_NAME` and (if needed) `WHATSAPP_TEMPLATE_LANGUAGE`. Never put the WhatsApp access token in a `VITE_` client variable. The customer needs a valid WhatsApp number (10-digit Indian numbers are prefixed with `+91`). Meta business messaging permissions and any required customer-service window or approved message template must also be configured in the WhatsApp Business account.
 
-## Inventory QR linking
+## Remove retired QR data
 
-On an existing Supabase project, apply [`supabase/migrations/20261230_product_qr_code.sql`](supabase/migrations/20261230_product_qr_code.sql). QR values linked from a purchase invoice are stored on the associated inventory product. Wholesale and retail scans query Supabase for that saved value and show the matching article and available stock before billing.
+For databases that previously stored article QR values, apply [`supabase/migrations/20270101_remove_product_qr_codes.sql`](supabase/migrations/20270101_remove_product_qr_codes.sql) in the Supabase SQL Editor. This drops the QR index and column, permanently deleting the stored values.
