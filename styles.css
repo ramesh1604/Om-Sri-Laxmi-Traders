@@ -1042,3 +1042,21 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 .billing-customer-panel .check-label{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;margin:0;color:var(--ink);font-size:12px;font-weight:700;text-align:left}
 .billing-customer-panel .check-label input{display:block;width:16px;height:16px;min-width:16px;min-height:16px;margin:0;flex:0 0 16px;accent-color:var(--accent)}
 .billing-customer-panel .early-payment-option{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;padding:0}
+
+/* Invoice editing remains a real, horizontally scrollable table on phones. */
+.invoice-edit-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,420px);align-items:end;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.invoice-edit-add>div{display:grid;gap:4px}.invoice-edit-add>div b{font-size:14px}.invoice-edit-add>div small{color:var(--muted);font-size:12px}
+.invoice-add-search{position:relative;display:grid;gap:6px;font-size:12px;font-weight:700}.invoice-add-search>input{width:100%;height:42px;padding:8px 12px;border:1px solid var(--theme-line,var(--line));border-radius:9px;background:var(--paper);color:var(--ink)}
+.invoice-edit-table-wrap{width:100%;overflow-x:auto!important;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.invoice-editor .invoice-lines{display:table!important;width:max-content!important;min-width:1450px!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
+.invoice-editor .invoice-lines thead{display:table-header-group!important}.invoice-editor .invoice-lines tbody{display:table-row-group!important}
+.invoice-editor .invoice-lines tr{display:table-row!important;width:auto!important;padding:0!important;border:0!important}
+.invoice-editor .invoice-lines th,.invoice-editor .invoice-lines td{display:table-cell!important;width:auto!important;min-width:82px;padding:11px 12px!important;vertical-align:middle;white-space:nowrap!important;text-align:right;border-bottom:1px solid var(--line)!important}
+.invoice-editor .invoice-lines th:first-child,.invoice-editor .invoice-lines td:first-child{position:sticky;left:0;z-index:1;min-width:230px;max-width:300px;white-space:normal!important;text-align:left;background:var(--paper)}
+.invoice-editor .invoice-lines thead th:first-child{z-index:2;background:var(--theme-soft,var(--canvas))}
+.invoice-editor .invoice-lines td:before{display:none!important;content:none!important}
+.invoice-editor .invoice-lines input{width:100px;max-width:none!important;height:38px;margin:0;padding:6px 9px;text-align:right}
+.invoice-editor .invoice-lines th:last-child,.invoice-editor .invoice-lines td:last-child{text-align:center}
+.invoice-new-line{background:color-mix(in srgb,var(--theme-soft,var(--canvas)) 42%,transparent)}.invoice-new-badge{display:block;margin-top:3px;color:var(--accent);font-size:10px;font-weight:700}
+.invoice-edit-add .product-suggestions{top:calc(100% + 3px)}
+@media(max-width:760px){.invoice-editor .table-wrap{overflow-x:auto!important}.invoice-editor .invoice-lines{display:table!important;min-width:1450px!important}.invoice-editor .invoice-lines thead{display:table-header-group!important}.invoice-editor .invoice-lines tbody{display:table-row-group!important}.invoice-editor .invoice-lines tr{display:table-row!important}.invoice-editor .invoice-lines th,.invoice-editor .invoice-lines td{display:table-cell!important}.invoice-editor .invoice-lines td:before{display:none!important;content:none!important}.invoice-edit-add{grid-template-columns:minmax(0,1fr);padding:14px}.invoice-add-search{width:100%}}

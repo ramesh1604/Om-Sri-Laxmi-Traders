@@ -451,22 +451,34 @@ begin
   if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Invoice must contain at least one item'; end if;
   v_old_due:=v_tx.total-v_tx.amount_paid;
   for v_item in select value from jsonb_array_elements(p_items) loop
-    select * into v_line from public.transaction_items where id=(v_item->>'transaction_item_id')::uuid and transaction_id=v_tx.id and owner_id=v_owner for update;
-    if not found then raise exception 'Invoice line not found'; end if;
-    v_qty:=(v_item->>'quantity')::numeric; v_line_discount:=coalesce((v_item->>'discount_rate')::numeric,p_discount_rate);
+    v_qty:=coalesce(nullif(v_item->>'quantity','')::numeric,0);
+    v_line_discount:=coalesce(nullif(v_item->>'discount_rate','')::numeric,p_discount_rate);
     if v_qty<=0 or v_line_discount<0 or v_line_discount>=100 then raise exception 'Enter a positive quantity and an item discount below 100%%'; end if;
-    v_delta:=v_line.quantity-v_qty;
-    select * into v_product from public.products where id=coalesce(v_line.inventory_ref,v_line.product_id) and owner_id=v_owner for update;
-    if found then
-      if v_delta<0 and v_product.stock_quantity < -v_delta then raise exception 'There is not enough remaining stock to increase %',v_line.product_name; end if;
-      update public.products set stock_quantity=stock_quantity+v_delta where id=v_product.id and owner_id=v_owner;
-      update public.transaction_items set product_id=v_product.id,inventory_ref=v_product.id where id=v_line.id;
-    elsif v_delta>0 then
-      insert into public.products(id,owner_id,name,unit,stock_quantity,mrp,retail_price,cost_price,dealer_discount_percent)
-      values(coalesce(v_line.inventory_ref,gen_random_uuid()),v_owner,v_line.product_name,coalesce(v_line.unit,'unit'),v_delta,v_line.mrp,v_line.mrp,0,v_line.dealer_discount_percent)
-      returning * into v_product;
-      update public.transaction_items set product_id=v_product.id,inventory_ref=v_product.id where id=v_line.id;
-    elsif v_delta<0 then raise exception 'There is no remaining inventory record for %; receive the stock before increasing this invoice quantity',v_line.product_name;
+    if nullif(v_item->>'transaction_item_id','') is null then
+      select * into v_product from public.products where id=(v_item->>'product_id')::uuid and owner_id=v_owner for update;
+      if not found then raise exception 'Inventory article not found'; end if;
+      if v_product.stock_quantity<v_qty then raise exception 'Not enough stock for %',v_product.name; end if;
+      if v_product.mrp<=0 then raise exception 'MRP is missing for %',v_product.name; end if;
+      update public.products set stock_quantity=stock_quantity-v_qty where id=v_product.id and owner_id=v_owner;
+      insert into public.transaction_items(owner_id,transaction_id,product_id,inventory_ref,product_name,quantity,unit_price,line_total,mrp,unit,discount_amount,net_value,gst_amount,item_total,calculated_amount,amount_verified,sale_discount_rate,dealer_discount_percent,cost_price)
+      values(v_owner,v_tx.id,v_product.id,v_product.id,v_product.name,v_qty,0,0,v_product.mrp,v_product.unit,0,0,0,0,0,false,v_line_discount,v_product.dealer_discount_percent,v_product.cost_price)
+      returning * into v_line;
+    else
+      select * into v_line from public.transaction_items where id=(v_item->>'transaction_item_id')::uuid and transaction_id=v_tx.id and owner_id=v_owner for update;
+      if not found then raise exception 'Invoice line not found'; end if;
+      v_delta:=v_line.quantity-v_qty;
+      select * into v_product from public.products where id=coalesce(v_line.inventory_ref,v_line.product_id) and owner_id=v_owner for update;
+      if found then
+        if v_delta<0 and v_product.stock_quantity < -v_delta then raise exception 'There is not enough remaining stock to increase %',v_line.product_name; end if;
+        update public.products set stock_quantity=stock_quantity+v_delta where id=v_product.id and owner_id=v_owner;
+        update public.transaction_items set product_id=v_product.id,inventory_ref=v_product.id where id=v_line.id;
+      elsif v_delta>0 then
+        insert into public.products(id,owner_id,name,unit,stock_quantity,mrp,retail_price,cost_price,dealer_discount_percent)
+        values(coalesce(v_line.inventory_ref,gen_random_uuid()),v_owner,v_line.product_name,coalesce(v_line.unit,'unit'),v_delta,v_line.mrp,v_line.mrp,0,v_line.dealer_discount_percent)
+        returning * into v_product;
+        update public.transaction_items set product_id=v_product.id,inventory_ref=v_product.id where id=v_line.id;
+      elsif v_delta<0 then raise exception 'There is no remaining inventory record for %; receive the stock before increasing this invoice quantity',v_line.product_name;
+      end if;
     end if;
     v_inclusive:=round(v_line.mrp*(1-v_line_discount/100),2); v_price:=round(v_inclusive/1.05,2); v_gst:=v_inclusive-v_price;
     v_subtotal:=v_subtotal+round(v_price*v_qty,2); v_tax:=v_tax+round(v_gst*v_qty,2); v_total:=v_total+round(v_inclusive*v_qty,2);
