@@ -7,8 +7,12 @@ create table if not exists public.products (
   mrp numeric(14,2) not null default 0, purchase_rate numeric(14,2) not null default 0, rate_discount_percent numeric(8,3) not null default 0, dealer_discount_percent numeric(8,3) not null default 0,
   last_purchase_date date,
   retail_price numeric(14,2) not null default 0 check (retail_price >= 0), wholesale_price numeric(14,2) not null default 0 check (wholesale_price >= 0), cost_price numeric(14,2) not null default 0 check (cost_price >= 0),
-  low_stock_threshold numeric(14,3) not null default 5 check (low_stock_threshold >= 0), created_at timestamptz not null default now()
+  low_stock_threshold numeric(14,3) not null default 5 check (low_stock_threshold >= 0), qr_code text, created_at timestamptz not null default now()
 );
+alter table public.products add column if not exists qr_code text;
+create unique index if not exists products_owner_qr_code_unique
+  on public.products (owner_id, qr_code)
+  where qr_code is not null and length(btrim(qr_code)) > 0;
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(), owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null, phone text, email text, gstin text, address text, balance numeric(14,2) not null default 0, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
