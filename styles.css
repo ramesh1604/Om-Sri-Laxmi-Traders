@@ -1042,6 +1042,7 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 .billing-customer-panel .check-label{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;margin:0;color:var(--ink);font-size:12px;font-weight:700;text-align:left}
 .billing-customer-panel .check-label input{display:block;width:16px;height:16px;min-width:16px;min-height:16px;margin:0;flex:0 0 16px;accent-color:var(--accent)}
 .billing-customer-panel .early-payment-option{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;padding:0}
+.invoice-whatsapp-action{color:#138a60!important;font-weight:800}
 
 /* Invoice editing remains a real, horizontally scrollable table on phones. */
 .invoice-edit-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,420px);align-items:end;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
