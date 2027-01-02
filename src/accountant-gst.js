@@ -7,6 +7,7 @@ export function accountantGstReport(transactions, monthId, items = []) {
   const sales = [], purchases = [];
   const lineTax = new Map();
   const costs = new Map();
+  const allocatedInputs = new Map();
   for (const item of items) {
     lineTax.set(item.transaction_id, (lineTax.get(item.transaction_id) || 0) + paise(item.gst_amount));
     const qty = Math.max(0, Number(item.quantity || 0) - Number(item.returned_quantity || 0));
@@ -14,6 +15,13 @@ export function accountantGstReport(transactions, monthId, items = []) {
     if (qty && !(Number(item.cost_price) > 0)) cost.missing = true;
     cost.amount += paise(Number(item.cost_price || 0) * qty);
     costs.set(item.transaction_id, cost);
+    const input = allocatedInputs.get(item.transaction_id) || { amount: 0, missing: false };
+    const saved = Number(item.input_gst_amount || 0);
+    const perUnit = Number(item.inventory_gst_amount || 0);
+    if (saved > 0) input.amount += paise(saved);
+    else if (perUnit > 0) input.amount += paise(perUnit * qty);
+    else if (qty > 0) input.missing = true;
+    allocatedInputs.set(item.transaction_id, input);
   }
   const discrepancies = [];
   let cgst = 0, sgst = 0, igst = 0, unclassified = 0, inputIgst = 0, otherInput = 0;
@@ -41,8 +49,10 @@ export function accountantGstReport(transactions, monthId, items = []) {
     } else unknown = tax;
     cgst += central; sgst += state; igst += integrated; unclassified += unknown;
     const cost = costs.get(tx.id) || { amount: 0, missing: true };
+    const input = allocatedInputs.get(tx.id) || { amount: 0, missing: true };
     sales.push({ tx, date, cost: cost.amount, costMissing: cost.missing,
-      bill: paise(tx.total), cgst: central, sgst: state, igst: integrated, unclassified: unknown, output: tax });
+      bill: paise(tx.total), cgst: central, sgst: state, igst: integrated, unclassified: unknown, output: tax,
+      input: input.amount, inputMissing: input.missing, net: tax-input.amount });
   }
   sales.sort((a, b) => b.date.localeCompare(a.date));
   purchases.sort((a, b) => b.date.localeCompare(a.date));
