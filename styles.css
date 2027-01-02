@@ -1065,3 +1065,6 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 /* Keep the saved invoice index compact; expose details and actions after opening a row. */
 .saved-invoice-list{min-width:680px}.invoice-open-link{padding:0;color:var(--accent);font:inherit;text-align:left}.invoice-open-link:hover{text-decoration:underline}.invoice-list-row:hover{background:color-mix(in srgb,var(--theme-soft) 48%,var(--paper))}.invoice-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}.invoice-detail-summary{margin-bottom:16px}.invoice-detail-lines{min-width:850px}
 @media(max-width:620px){.invoice-detail-actions{display:grid;grid-template-columns:1fr 1fr}.invoice-detail-actions>*{width:100%}}
+.invoice-detail-actions .invoice-whatsapp-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);line-height:1}
+.invoice-detail-actions .invoice-whatsapp-action img{display:block;width:18px;height:18px;object-fit:contain}
+@media(max-width:620px){.invoice-detail-actions{display:flex;flex-wrap:wrap;align-items:center}.invoice-detail-actions>*{width:auto}}
