@@ -1084,3 +1084,4 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 .audit-entry summary{cursor:pointer;font-size:14px}
 .audit-entry p,.audit-entry .table-wrap{margin:10px 0}
 .audit-entry table{min-width:540px}
+.invoice-article-date{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
