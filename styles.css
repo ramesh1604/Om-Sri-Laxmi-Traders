@@ -1075,3 +1075,12 @@ thead th{background:color-mix(in srgb,var(--theme-soft) 58%,white)!important}
 .invoice-detail-meta>span:last-child b{color:var(--accent)}
 @media(max-width:760px){.invoice-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.invoice-detail-meta>span{padding:12px}}
 .modal-actions a.primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.invoice-list-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.invoice-audit-dialog .modal-card{width:min(850px,calc(100vw - 28px));max-height:85vh;overflow:auto}
+.invoice-audit-dialog label{display:grid;gap:6px;margin:12px 0;font-weight:700}
+.invoice-audit-dialog input{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink)}
+.audit-list{display:grid;gap:8px}
+.audit-entry{border:1px solid var(--theme-line,var(--line));border-radius:10px;padding:12px}
+.audit-entry summary{cursor:pointer;font-size:14px}
+.audit-entry p,.audit-entry .table-wrap{margin:10px 0}
+.audit-entry table{min-width:540px}
